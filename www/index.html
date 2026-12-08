@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173f35">
+<title>إنجاز</title>
+<style>
+:root {
+  --green:#173f35;
+  --green2:#245747;
+  --gold:#c6a45c;
+  --bg:#f5f6f1;
+  --card:#ffffff;
+  --text:#24352e;
+  --muted:#829087;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header {
+  background:var(--green);
+  color:white;
+  padding:24px 20px 35px;
+  border-radius:0 0 26px 26px;
+}
+.top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo {font-size:25px;font-weight:bold}
+.small {font-size:12px;color:#d5e2da}
+.welcome {margin-top:25px;font-size:14px}
+header h2 {margin:8px 0;font-size:23px}
+.container {padding:18px 16px 100px}
+.section-title {
+  font-size:17px;
+  font-weight:bold;
+  margin:22px 0 13px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:-15px;
+}
+.card {
+  background:var(--card);
+  padding:17px;
+  border-radius:17px;
+  box-shadow:0 3px 14px #172b1710;
+}
+.stat-number {font-size:25px;font-weight:bold;color:var(--green)}
+.muted {font-size:12px;color:var(--muted);margin-top:7px}
+.quick {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.quick button {
+  border:0;
+  background:white;
+  border-radius:16px;
+  padding:19px 10px;
+  font-family:inherit;
+  color:var(--text);
+  font-size:14px;
+  cursor:pointer;
+}
+.quick span {display:block;font-size:24px;margin-bottom:9px}
+.panel {display:none}
+.panel.active {display:block}
+.add {
+  width:100%;
+  background:var(--green);
+  color:white;
+  padding:15px;
+  border:0;
+  border-radius:14px;
+  font-size:15px;
+  margin-top:12px;
+  cursor:pointer;
+}
+input,textarea,select {
+  width:100%;
+  padding:13px;
+  margin:7px 0;
+  border:1px solid #ddd;
+  border-radius:10px;
+  font-family:inherit;
+  background:white;
+}
+.task {
+  padding:14px;
+  background:white;
+  border-radius:13px;
+  margin:10px 0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.task input {width:auto}
+nav {
+  position:fixed;
+  bottom:0;
+  right:0;
+  left:0;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 4px;
+  box-shadow:0 -3px 15px #00000010;
+}
+nav button {
+  border:0;
+  background:none;
+  font-family:inherit;
+  color:var(--muted);
+  font-size:11px;
+  cursor:pointer;
+}
+nav button span {display:block;font-size:21px;margin-bottom:4px}
+nav button.selected {color:var(--green);font-weight:bold}
+.empty {
+  text-align:center;
+  padding:30px 10px;
+  color:var(--muted);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo">إنجاز</div>
+    <div>☼</div>
+  </div>
+  <div class="welcome">مرحبًا بك في إنجاز</div>
+  <h2>ابدأ يومك بإنجاز جديد</h2>
+  <div class="small">نظّم وقتك، وتابع أهدافك، وحقق تقدمك</div>
+</header>
+
+<main class="container">
+
+<section id="home" class="panel active">
+  <div class="stats">
+    <div class="card">
+      <div class="stat-number" id="done">0</div>
+      <div class="muted">المهام المنجزة</div>
+    </div>
+    <div class="card">
+      <div class="stat-number" id="total">0</div>
+      <div class="muted">إجمالي المهام</div>
+    </div>
+  </div>
+  <div class="section-title">الوصول السريع</div>
+  <div class="quick">
+    <button onclick="show('tasks')"><span>📋</span>المهام</button>
+    <button onclick="show('calendar')"><span>📅</span>التقويم</button>
+    <button onclick="show('reports')"><span>📊</span>التقارير</button>
+    <button onclick="show('assistant')"><span>🤖</span>المساعد الذكي</button>
+    <button onclick="show('goals')"><span>🎯</span>الأهداف</button>
+    <button onclick="show('settings')"><span>⚙️</span>الإعدادات</button>
+  </div>
+  <div class="section-title">ملخص اليوم</div>
+  <div class="card">
+    <div class="empty">لم تضف أي مهام بعد.</div>
+  </div>
+</section>
+
+<section id="tasks" class="panel">
+  <div class="section-title">إدارة المهام</div>
+  <div class="card">
+    <input id="taskName" placeholder="اكتب اسم المهمة">
+    <input id="taskTime" type="time">
+    <button class="add" onclick="addTask()">إضافة المهمة</button>
+  </div>
+  <div id="taskList"></div>
+</section>
+
+<section id="calendar" class="panel">
+  <div class="section-title">التقويم</div>
+  <div class="card">
+    <h3 id="today"></h3>
+    <p class="muted">يمكنك متابعة تاريخك وتنظيم مهامك.</p>
+  </div>
+</section>
+
+<section id="reports" class="panel">
+  <div class="section-title">التقارير والإحصائيات</div>
+  <div class="card">
+    <h3>تقدمك</h3>
+    <p id="progress">لم تبدأ تسجيل إنجازاتك بعد.</p>
+  </div>
+</section>
+
+<section id="assistant" class="panel">
+  <div class="section-title">المساعد الذكي</div>
+  <div class="card">
+    <p>مرحبًا! أنا مساعدك في تنظيم الإنجاز.</p>
+    <p class="muted">ستضاف وظائف التحليل الذكي والمحادثة في مرحلة لاحقة.</p>
+  </div>
+</section>
+
+<section id="goals" class="panel">
+  <div class="section-title">أهدافي</div>
+  <div class="card">
+    <p class="empty">أضف أهدافك التي تريد تحقيقها.</p>
+  </div>
+</section>
+
+<section id="settings" class="panel">
+  <div class="section-title">الإعدادات</div>
+  <div class="card">
+    <p>إعدادات تطبيق إنجاز</p>
+    <button class="add" onclick="toggleTheme()">تغيير الوضع</button>
+    <p class="muted">ستضاف إعدادات الحماية والخصوصية والتخصيص لاحقًا.</p>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="selected" onclick="show('home',this)"><span>⌂</span>الرئيسية</button>
+  <button onclick="show('tasks',this)"><span>☷</span>المهام</button>
+  <button onclick="show('calendar',this)"><span>▦</span>التقويم</button>
+  <button onclick="show('reports',this)"><span>▥</span>التقارير</button>
+  <button onclick="show('settings',this)"><span>⚙</span>المزيد</button>
+</nav>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('injaz_tasks') || '[]');
+
+function save() {
+  localStorage.setItem('injaz_tasks', JSON.stringify(tasks));
+  render();
+}
+
+function addTask() {
+  const name = document.getElementById('taskName').value.trim();
+  const time = document.getElementById('taskTime').value;
+  if (!name) {
+    alert('اكتب اسم المهمة أولاً');
+    return;
+  }
+  tasks.push({id:Date.now(),name,time,done:false});
+  document.getElementById('taskName').value='';
+  document.getElementById('taskTime').value='';
+  save();
+}
+
+function render() {
+  const list = document.getElementById('taskList');
+  list.innerHTML='';
+  tasks.forEach(task => {
+    const item=document.createElement('div');
+    item.className='task';
+    const check=document.createElement('input');
+    check.type='checkbox';
+    check.checked=task.done;
+    check.onchange=()=>{
+      task.done=check.checked;
+      save();
+    };
+    const label=document.createElement('span');
+    label.textContent=task.name+(task.time?' - '+task.time:'');
+    label.style.flex='1';
+    const del=document.createElement('button');
+    del.textContent='حذف';
+    del.onclick=()=>{
+      if(confirm('هل تريد حذف المهمة؟')){
+        tasks=tasks.filter(t=>t.id!==task.id);
+        save();
+      }
+    };
+    item.append(check,label,del);
+    list.appendChild(item);
+  });
+  document.getElementById('done').textContent=tasks.filter(t=>t.done).length;
+  document.getElementById('total').textContent=tasks.length;
+  document.getElementById('progress').textContent=
+    tasks.length ? Math.round(tasks.filter(t=>t.done).length/tasks.length*100)+'% إنجاز' : 'لا توجد مهام بعد.';
+}
+
+function show(id,button) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('selected'));
+  if(button) button.classList.add('selected');
+}
+
+function toggleTheme() {
+  document.body.style.background =
+    document.body.style.background === 'rgb(30, 38, 34)' ? '#f5f6f1' : '#1e2622';
+  document.body.style.color =
+    document.body.style.color === 'white' ? '#24352e' : 'white';
+}
+
+document.getElementById('today').textContent =
+  new Date().toLocaleDateString('ar', {dateStyle:'full'});
+
+render();
+</script>
+</body>
+</html>
